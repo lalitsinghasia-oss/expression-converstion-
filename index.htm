@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Expression Converter</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.container {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(10px);
+    padding: 30px;
+    border-radius: 20px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+}
+h1 {
+    color: white;
+}
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    margin: 15px 0;
+    font-size: 16px;
+}
+button {
+    padding: 10px 15px;
+    margin: 5px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: 0.3s;
+}
+button:hover {
+    transform: scale(1.1);
+}
+.postfix { background: #00c9a7; color: white; }
+.prefix { background: #ff6f91; color: white; }
+.output {
+    margin-top: 20px;
+    color: white;
+    font-size: 18px;
+}
+@media(max-width:500px){
+    .container{
+        padding:20px;
+    }
+}
+</style>
+</head>
+<body>
+<div class="container">
+    <h1>Expression Converter</h1>
+    <input type="text" id="infix" placeholder="Enter Infix Expression">
+    <div>
+        <button class="postfix" onclick="toPostfix()">Infix → Postfix</button>
+        <button class="prefix" onclick="toPrefix()">Infix → Prefix</button>
+    </div>
+    <div class="output" id="output"></div>
+</div>
+
+<script>
+function precedence(op) {
+    if (op === '+' || op === '-') return 1;
+    if (op === '*' || op === '/') return 2;
+    if (op === '^') return 3;
+    return 0;
+}
+
+function toPostfix() {
+    let infix = document.getElementById("infix").value;
+    let stack = [];
+    let output = "";
+
+    for (let i = 0; i < infix.length; i++) {
+        let ch = infix[i];
+
+        if (/[a-zA-Z0-9]/.test(ch)) {
+            output += ch;
+        } else if (ch === '(') {
+            stack.push(ch);
+        } else if (ch === ')') {
+            while (stack.length && stack[stack.length - 1] !== '(') {
+                output += stack.pop();
+            }
+            stack.pop();
+        } else {
+            while (stack.length && precedence(stack[stack.length - 1]) >= precedence(ch)) {
+                output += stack.pop();
+            }
+            stack.push(ch);
+        }
+    }
+
+    while (stack.length) {
+        output += stack.pop();
+    }
+
+    document.getElementById("output").innerText = "Postfix: " + output;
+}
+
+function toPrefix() {
+    let infix = document.getElementById("infix").value.split("").reverse();
+
+    for (let i = 0; i < infix.length; i++) {
+        if (infix[i] === '(') infix[i] = ')';
+        else if (infix[i] === ')') infix[i] = '(';
+    }
+
+    let stack = [];
+    let output = "";
+
+    for (let ch of infix) {
+        if (/[a-zA-Z0-9]/.test(ch)) {
+            output += ch;
+        } else if (ch === '(') {
+            stack.push(ch);
+        } else if (ch === ')') {
+            while (stack.length && stack[stack.length - 1] !== '(') {
+                output += stack.pop();
+            }
+            stack.pop();
+        } else {
+            while (stack.length && precedence(stack[stack.length - 1]) >= precedence(ch)) {
+                output += stack.pop();
+            }
+            stack.push(ch);
+        }
+    }
+
+    while (stack.length) {
+        output += stack.pop();
+    }
+
+    output = output.split("").reverse().join("");
+
+    document.getElementById("output").innerText = "Prefix: " + output;
+}
+</script>
+</body>
+</html>
